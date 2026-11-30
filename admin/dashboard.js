@@ -38,7 +38,10 @@
     // ==================== DOM ELEMENTS ====================
     const els = {
         authScreen: document.getElementById('auth-screen'),
-        githubLogin: document.getElementById('github-login'),
+        authForm: document.getElementById('auth-form'),
+        authUsername: document.getElementById('auth-username'),
+        authPassword: document.getElementById('auth-password'),
+        authSubmit: document.getElementById('auth-submit'),
         dashboard: document.getElementById('dashboard'),
         sidebar: document.getElementById('sidebar'),
         sidebarToggle: document.getElementById('sidebar-toggle'),
@@ -137,85 +140,56 @@
         }
     };
 
-    // ==================== GITHUB OAUTH ====================
-    const GitHubAuth = {
-        generateState() {
-            const array = new Uint8Array(16);
-            crypto.getRandomValues(array);
-            return Array.from(array, b => b.toString(16).padStart(2, '0')).join('');
+    // ==================== AUTHENTICATION ====================
+    // NOTE: GitHub Pages is static, so this login only hides the dashboard UI.
+    // Real write protection is the GitHub token asked for at deploy time.
+    // Passwords are stored as SHA-256 hashes (not plain text). To change the password,
+    // put the SHA-256 hex of the new password here.
+    const AUTH = {
+        credentials: {
+            'admin': '0edac746bb6f46e10badc840adeac1f1442798aefc02a333716fc6a604d109a6'
         },
 
-        async login() {
-            const state = this.generateState();
-            sessionStorage.setItem('oauth_state', state);
-
-            const params = new URLSearchParams({
-                client_id: CONFIG.github.clientId,
-                redirect_uri: CONFIG.github.redirectUri,
-                scope: CONFIG.github.scope,
-                state: state,
-                allow_signup: 'true'
-            });
-
-            window.location.href = `${CONFIG.github.authUrl}?${params.toString()}`;
+        async hash(text) {
+            const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+            return Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, '0')).join('');
         },
 
-        async handleCallback() {
-            const urlParams = new URLSearchParams(window.location.search);
-            const code = urlParams.get('code');
-            const returnedState = urlParams.get('state');
-            const storedState = sessionStorage.getItem('oauth_state');
-
-            if (!code || returnedState !== storedState) {
-                throw new Error('Invalid OAuth callback');
-            }
-
-            sessionStorage.removeItem('oauth_state');
-
-            // Exchange code for token
-            const response = await fetch(CONFIG.github.tokenUrl, {
-                method: 'POST',
-                headers: {
-                    'Accept': 'application/json',
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                    client_id: CONFIG.github.clientId,
-                    client_secret: '', // Will be filled by backend proxy or user input
-                    code: code,
-                    redirect_uri: CONFIG.github.redirectUri
-                })
-            });
-
-            // Note: In production, client_secret should NOT be in frontend
-            // Use a backend proxy or GitHub App with user-to-server flow
-            // For now, we'll prompt for PAT as fallback
-            if (!response.ok) {
-                throw new Error('Token exchange failed - use PAT fallback');
-            }
-
-            const data = await response.json();
-            return data.access_token;
-        },
-
-        async fetchUser(token) {
-            const response = await fetch(`${CONFIG.github.apiBase}/user`, {
-                headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github.v3+json' }
-            });
-            if (!response.ok) throw new Error('Failed to fetch user');
-            return response.json();
-        },
-
-        async fetchRepos(token, owner) {
-            const response = await fetch(`${CONFIG.github.apiBase}/users/${owner}/repos?per_page=100`, {
-                headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github.v3+json' }
-            });
-            if (!response.ok) throw new Error('Failed to fetch repos');
-            return response.json();
+        async check(username, password) {
+            const expected = this.credentials[username];
+            return !!expected && expected === await this.hash(password);
         }
     };
 
-    // ==================== GITHUB API (with PAT fallback) ====================
+    // ==================== GITHUB TOKEN (needed to publish) ====================
+    const GH_TOKEN_KEY = 'portfolio_cms_gh_token';
+    const GitHubToken = {
+        get() { return Storage.get(GH_TOKEN_KEY); },
+        clear() { Storage.remove(GH_TOKEN_KEY); },
+        async ensure() {
+            const saved = this.get();
+            if (saved) return saved;
+            const pat = (prompt(
+                'Untuk mempublikasikan perubahan, tempel GitHub token Anda:\n\n' +
+                'Buat di: github.com/settings/personal-access-tokens/new\n' +
+                '• Repository access: Only select repositories → porto\n' +
+                '• Permissions: Contents → Read and write\n\n' +
+                'Token hanya disimpan di browser ini.'
+            ) || '').trim();
+            if (!pat) return null;
+            const res = await fetch('https://api.github.com/user', {
+                headers: { 'Authorization': `Bearer ${pat}`, 'Accept': 'application/vnd.github.v3+json' }
+            });
+            if (!res.ok) {
+                alert('Token tidak valid atau kedaluwarsa.');
+                return null;
+            }
+            Storage.set(GH_TOKEN_KEY, pat);
+            return pat;
+        }
+    };
+
+    // ==================== GITHUB API (for deploy only) ====================
     const GitHubAPI = {
         async request(token, endpoint, options = {}) {
             const url = endpoint.startsWith('http') ? endpoint : `${CONFIG.github.apiBase}${endpoint}`;
@@ -272,7 +246,8 @@
         async load() {
             try {
                 // When logged in, read straight from the repo: the Pages copy can be minutes stale
-                if (state.token) {
+                const ghToken = GitHubToken.get();
+                if (ghToken) {
                     try {
                         const cfg = Storage.get(CONFIG.storage.configKey) || {};
                         const owner = cfg.owner || 'khairulkh';
@@ -280,7 +255,7 @@
                         const branch = cfg.branch || 'main';
                         const filePath = (cfg.path || '/').replace(/^\//, '') + 'data/content.json';
                         const res = await fetch(`${CONFIG.github.apiBase}/repos/${owner}/${repo}/contents/${filePath}?ref=${branch}`, {
-                            headers: { 'Authorization': `Bearer ${state.token}`, 'Accept': 'application/vnd.github.raw+json' },
+                            headers: { 'Authorization': `Bearer ${ghToken}`, 'Accept': 'application/vnd.github.raw+json' },
                             cache: 'no-store'
                         });
                         if (res.ok) {
@@ -763,10 +738,24 @@
 
     // ==================== EVENT HANDLERS ====================
     function setupEventListeners() {
-        // GitHub Login
-        els.githubLogin.addEventListener('click', () => {
-            // For now, use PAT flow since OAuth needs backend
-            showPATDialog();
+        // Auth form submit
+        els.authForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = els.authUsername.value.trim();
+            const password = els.authPassword.value;
+
+            if (await AUTH.check(username, password)) {
+                // Success - local UI session (publishing uses the GitHub token)
+                state.token = 'local-session-' + Date.now();
+                state.user = { login: username, name: username };
+                Storage.set(CONFIG.storage.tokenKey, state.token);
+                Storage.set(CONFIG.storage.userKey, state.user);
+                completeAuth();
+            } else {
+                alert('Username atau sandi salah');
+                els.authPassword.value = '';
+                els.authPassword.focus();
+            }
         });
 
         // Logout
@@ -775,9 +764,11 @@
             state.user = null;
             Storage.remove(CONFIG.storage.tokenKey);
             Storage.remove(CONFIG.storage.userKey);
+            GitHubToken.clear();
             hide(els.dashboard);
             show(els.authScreen);
             hide(els.userDropdown);
+            els.authForm.reset();
         });
 
         // User menu toggle
@@ -787,11 +778,8 @@
 
         // Close dropdown on outside click
         document.addEventListener('click', (e) => {
-            if (!els.userMenu?.contains(e.target)) {
+            if (!els.userAvatarBtn?.contains(e.target) && !els.userDropdown?.contains(e.target)) {
                 hide(els.userDropdown);
-            }
-            if (!els.itemModal?.contains(e.target) && !e.target.closest('[data-action^="edit-"], [data-action="add-"]')) {
-                // Modal closes via its own handlers
             }
         });
 
@@ -1100,7 +1088,13 @@
         // Deploy button
         els.deployBtn.addEventListener('click', async () => {
             if (!state.token) {
-                ContentManager.showToast('Please sign in with GitHub first', 'error');
+                ContentManager.showToast('Silakan masuk dulu', 'error');
+                return;
+            }
+
+            const ghToken = await GitHubToken.ensure();
+            if (!ghToken) {
+                ContentManager.showToast('Deploy dibatalkan: GitHub token diperlukan', 'error');
                 return;
             }
 
@@ -1115,7 +1109,7 @@
             }
 
             saveDeployConfig();
-            await performDeploy(state.token, owner, repo, branch, path);
+            await performDeploy(ghToken, owner, repo, branch, path);
         });
 
         els.deployDryRun.addEventListener('click', () => {
@@ -1236,42 +1230,14 @@
             els.deployLogContent.textContent = log;
             show(els.deployLog);
             ContentManager.showToast('Deploy failed: ' + error.message, 'error');
+            // Expired/revoked token: forget it so the next deploy asks for a new one
+            if (/bad credentials|401|403|resource not accessible/i.test(error.message)) GitHubToken.clear();
         } finally {
             els.deployBtn.disabled = false;
         }
     }
 
-    // ==================== PAT AUTH FLOW ====================
-    function showPATDialog() {
-        const pat = (prompt(
-            'Tempel GitHub token Anda:\n\n' +
-            'Buat di: github.com/settings/personal-access-tokens/new\n' +
-            '• Repository access: Only select repositories → porto\n' +
-            '• Permissions: Contents → Read and write\n\n' +
-            'Token hanya disimpan di browser ini.'
-        ) || '').trim();
-        if (!pat) return;
-
-        // Validate token
-        validatePAT(pat).then(user => {
-            state.token = pat;
-            state.user = user;
-            Storage.set(CONFIG.storage.tokenKey, pat);
-            Storage.set(CONFIG.storage.userKey, user);
-            completeAuth();
-        }).catch(err => {
-            alert('Token tidak valid atau kedaluwarsa: ' + err.message);
-        });
-    }
-
-    async function validatePAT(token) {
-        const response = await fetch('https://api.github.com/user', {
-            headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github.v3+json' }
-        });
-        if (!response.ok) throw new Error('Token validation failed');
-        return response.json();
-    }
-
+    // ==================== AUTH COMPLETION ====================
     function completeAuth() {
         // Update UI
         els.userName.textContent = state.user.name || state.user.login;
@@ -1308,14 +1274,13 @@
         const storedUser = Storage.get(CONFIG.storage.userKey);
 
         if (storedToken && storedUser) {
-            // Validate stored token
-            try {
+            // Validate stored token (dummy check for local session)
+            if (storedToken.startsWith('local-session-')) {
                 state.token = storedToken;
-                state.user = await validatePAT(storedToken);
-                Storage.set(CONFIG.storage.userKey, state.user); // Update with fresh data
+                state.user = storedUser;
                 completeAuth();
-            } catch {
-                // Token expired/invalid
+            } else {
+                // Old PAT token - clear and show login
                 Storage.remove(CONFIG.storage.tokenKey);
                 Storage.remove(CONFIG.storage.userKey);
                 show(els.authScreen);
@@ -1325,14 +1290,6 @@
         }
 
         setupEventListeners();
-
-        // Handle OAuth callback (if using OAuth flow)
-        const urlParams = new URLSearchParams(window.location.search);
-        if (urlParams.get('code')) {
-            // Clean URL
-            window.history.replaceState({}, document.title, window.location.pathname);
-            // Note: OAuth needs backend for client_secret, using PAT fallback for now
-        }
     }
 
     // Start
