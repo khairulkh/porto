@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="dashboard.css?v=20261130b">
+    <link rel="stylesheet" href="dashboard.css?v=20261130c">
 </head>
 <body>
     <div class="app" id="app">
@@ -24,7 +24,7 @@
                     <h1 id="auth-title">Portfolio CMS</h1>
                     <p>Masuk dengan username dan sandi untuk mengelola portfolio</p>
                 </div>
-                <form class="auth-form" id="auth-form">
+                <form class="auth-form" id="auth-form" onsubmit="return false;" novalidate>
                     <div class="form-group">
                         <label for="auth-username">Username</label>
                         <input type="text" id="auth-username" name="username" required autocomplete="username" placeholder="Masukkan username">
@@ -33,6 +33,7 @@
                         <label for="auth-password">Sandi</label>
                         <input type="password" id="auth-password" name="password" required autocomplete="current-password" placeholder="Masukkan sandi">
                     </div>
+                    <p id="auth-error" class="auth-error" role="alert" hidden style="color:#f87171;font-size:0.875rem;margin:0 0 0.75rem;"></p>
                     <button type="submit" class="btn btn-primary btn-block" id="auth-submit">Masuk</button>
                 </form>
             </div>
@@ -575,6 +576,6 @@
         </div>
     </div>
 
-    <script src="dashboard.js?v=20261130b"></script>
+    <script src="dashboard.js?v=20261130c"></script>
 </body>
 </html>
