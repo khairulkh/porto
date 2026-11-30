@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Portfolio CMS</title>
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+    <div class="app" id="app">
+        <!-- Auth Screen -->
+        <div class="auth-screen" id="auth-screen" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <div class="auth-logo" aria-hidden="true">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        </svg>
+                    </div>
+                    <h1 id="auth-title">Portfolio CMS</h1>
+                    <p>Sign in with GitHub to manage your portfolio</p>
+                </div>
+                <button class="btn btn-github" id="github-login" type="button">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/>
+                    </svg>
+                    Continue with GitHub
+                </button>
+                <p class="auth-note">Requires repo access to push content updates</p>
+            </div>
+        </div>
+
+        <!-- Main Dashboard (hidden until auth) -->
+        <div class="dashboard" id="dashboard" hidden>
+            <!-- Top Bar -->
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button class="menu-toggle" id="sidebar-toggle" aria-label="Toggle sidebar">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="3" y1="6" x2="21" y2="6"/>
+                            <line x1="3" y1="12" x2="21" y2="12"/>
+                            <line x1="3" y1="18" x2="21" y2="18"/>
+                        </svg>
+                    </button>
+                    <h1 class="dashboard-title">Portfolio CMS</h1>
+                </div>
+                <div class="topbar-right">
+                    <div class="user-menu" id="user-menu">
+                        <button class="user-avatar" id="user-avatar-btn" aria-label="User menu">
+                            <span id="user-initials">KI</span>
+                        </button>
+                        <div class="user-dropdown" id="user-dropdown" role="menu">
+                            <div class="user-info">
+                                <span id="user-name">Loading...</span>
+                                <span id="user-login">@username</span>
+                            </div>
+                            <hr class="dropdown-divider">
+                            <button class="dropdown-item" id="logout-btn" role="menuitem">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                                    <polyline points="16 17 21 12 16 7"/>
+                                    <line x1="21" y1="12" x2="9" y2="12"/>
+                                </svg>
+                                Sign out
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Sidebar -->
+            <aside class="sidebar" id="sidebar" aria-label="Dashboard navigation">
+                <nav class="sidebar-nav">
+                    <ul class="nav-list" role="list">
+                        <li>
+                            <a href="#overview" class="nav-item active" data-section="overview">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="3" y="3" width="7" height="7"/>
+                                    <rect x="14" y="3" width="7" height="7"/>
+                                    <rect x="3" y="14" width="7" height="7"/>
+                                    <rect x="14" y="14" width="7" height="7"/>
+                                </svg>
+                                <span>Overview</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#profile" class="nav-item" data-section="profile">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                                    <circle cx="12" cy="7" r="4"/>
+                                </svg>
+                                <span>Profile</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#social" class="nav-item" data-section="social">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="18" cy="5" r="3"/>
+                                    <circle cx="6" cy="12" r="3"/>
+                                    <circle cx="18" cy="19" r="3"/>
+                                    <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+                                    <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+                                </svg>
+                                <span>Social Links</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#services" class="nav-item" data-section="services">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                                </svg>
+                                <span>Services</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#projects" class="nav-item" data-section="projects">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                                    <circle cx="9" cy="7" r="4"/>
+                                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                                </svg>
+                                <span>Projects</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#contact" class="nav-item" data-section="contact">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                                    <polyline points="22,6 12,13 2,6"/>
+                                </svg>
+                                <span>Contact</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#seo" class="nav-item" data-section="seo">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="11" cy="11" r="8"/>
+                                    <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                                </svg>
+                                <span>SEO & Theme</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#deploy" class="nav-item" data-section="deploy">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="23 4 23 10 17 10"/>
+                                    <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+                                </svg>
+                                <span>Deploy</span>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+                <div class="sidebar-footer">
+                    <button class="btn btn-secondary btn-sm" id="save-draft" type="button">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                            <polyline points="17 21 17 13 7 13 7 21"/>
+                            <polyline points="7 3 7 8 15 8"/>
+                        </svg>
+                        Save Draft
+                    </button>
+                </div>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="main-content" id="main-content" role="main">
+                <!-- Overview Section -->
+                <section class="content-section" id="section-overview" aria-labelledby="overview-title">
+                    <header class="section-header">
+                        <h2 id="overview-title">Overview</h2>
+                        <p class="section-desc">Quick summary of your portfolio content</p>
+                    </header>
+                    <div class="stats-grid">
+                        <article class="stat-card">
+                            <div class="stat-icon" aria-hidden="true">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                                    <circle cx="12" cy="7" r="4"/>
+                                </svg>
+                            </div>
+                            <div class="stat-info">
+                                <span class="stat-value" id="stat-profile">0</span>
+                                <span class="stat-label">Profile Sections</span>
+                            </div>
+                        </article>
+                        <article class="stat-card">
+                            <div class="stat-icon" aria-hidden="true">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="18" cy="5" r="3"/>
+                                    <circle cx="6" cy="12" r="3"/>
+                                    <circle cx="18" cy="19" r="3"/>
+                                </svg>
+                            </div>
+                            <div class="stat-info">
+                                <span class="stat-value" id="stat-social">0</span>
+                                <span class="stat-label">Social Links</span>
+                            </div>
+                        </article>
+                        <article class="stat-card">
+                            <div class="stat-icon" aria-hidden="true">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                                </svg>
+                            </div>
+                            <div class="stat-info">
+                                <span class="stat-value" id="stat-services">0</span>
+                                <span class="stat-label">Services</span>
+                            </div>
+                        </article>
+                        <article class="stat-card">
+                            <div class="stat-icon" aria-hidden="true">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                                    <circle cx="9" cy="7" r="4"/>
+                                </svg>
+                            </div>
+                            <div class="stat-info">
+                                <span class="stat-value" id="stat-projects">0</span>
+                                <span class="stat-label">Projects</span>
+                            </div>
+                        </article>
+                    </div>
+                    <div class="recent-actions">
+                        <h3>Quick Actions</h3>
+                        <div class="action-buttons">
+                            <button class="btn btn-primary" id="preview-site" type="button">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                    <circle cx="12" cy="12" r="3"/>
+                                </svg>
+                                Preview Site
+                            </button>
+                            <button class="btn btn-secondary" id="view-json" type="button">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                    <polyline points="14 2 14 8 20 8"/>
+                                    <line x1="16" y1="13" x2="8" y2="13"/>
+                                    <line x1="16" y1="17" x2="8" y2="17"/>
+                                    <polyline points="10 9 9 9 8 9"/>
+                                </svg>
+                                View JSON
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Profile Section -->
+                <section class="content-section" id="section-profile" hidden aria-labelledby="profile-title">
+                    <header class="section-header">
+                        <h2 id="profile-title">Profile</h2>
+                        <p class="section-desc">Manage your personal information and bio</p>
+                    </header>
+                    <form class="form" id="profile-form">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="profile-name">Full Name</label>
+                                <input type="text" id="profile-name" name="name" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="profile-tagline">Tagline</label>
+                                <input type="text" id="profile-tagline" name="tagline" required>
+                            </div>
+                            <div class="form-group full-width">
+                                <label for="profile-short-bio">Short Bio (Hero)</label>
+                                <textarea id="profile-short-bio" name="shortBio" rows="3" required></textarea>
+                            </div>
+                            <div class="form-group full-width">
+                                <label>Full Bio (About Section)</label>
+                                <div class="bio-paragraphs" id="bio-paragraphs"></div>
+                                <button type="button" class="btn btn-secondary btn-sm" id="add-bio-paragraph">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <line x1="12" y1="5" x2="12" y2="19"/>
+                                        <line x1="5" y1="12" x2="19" y2="12"/>
+                                    </svg>
+                                    Add Paragraph
+                                </button>
+                            </div>
+                            <div class="form-group">
+                                <label for="profile-avatar">Avatar URL</label>
+                                <input type="url" id="profile-avatar" name="avatar">
+                                <p class="field-hint">Relative path from root (e.g., images/foto-profil.jpg)</p>
+                            </div>
+                            <div class="form-group">
+                                <label for="profile-cv">CV File</label>
+                                <input type="text" id="profile-cv" name="cvFile" placeholder="images/cv.pdf">
+                                <p class="field-hint">Relative path from root</p>
+                            </div>
+                            <div class="form-group">
+                                <label for="profile-cv-name">CV Download Filename</label>
+                                <input type="text" id="profile-cv-name" name="cvFileName" placeholder="CV_Khairul_Imam.pdf">
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">Save Profile</button>
+                            <button type="button" class="btn btn-secondary" id="reset-profile">Reset</button>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- Social Links Section -->
+                <section class="content-section" id="section-social" hidden aria-labelledby="social-title">
+                    <header class="section-header">
+                        <div>
+                            <h2 id="social-title">Social Links</h2>
+                            <p class="section-desc">Manage your social media links</p>
+                        </div>
+                        <button class="btn btn-primary" id="add-social" type="button">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="12" y1="5" x2="12" y2="19"/>
+                                <line x1="5" y1="12" x2="19" y2="12"/>
+                            </svg>
+                            Add Social Link
+                        </button>
+                    </header>
+                    <div class="social-list" id="social-list"></div>
+                </section>
+
+                <!-- Services Section -->
+                <section class="content-section" id="section-services" hidden aria-labelledby="services-title">
+                    <header class="section-header">
+                        <div>
+                            <h2 id="services-title">Services</h2>
+                            <p class="section-desc">Manage your service offerings</p>
+                        </div>
+                        <button class="btn btn-primary" id="add-service" type="button">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="12" y1="5" x2="12" y2="19"/>
+                                <line x1="5" y1="12" x2="19" y2="12"/>
+                            </svg>
+                            Add Service
+                        </button>
+                    </header>
+                    <div class="services-list" id="services-list"></div>
+                </section>
+
+                <!-- Projects Section -->
+                <section class="content-section" id="section-projects" hidden aria-labelledby="projects-title">
+                    <header class="section-header">
+                        <div>
+                            <h2 id="projects-title">Projects</h2>
+                            <p class="section-desc">Manage your portfolio projects</p>
+                        </div>
+                        <button class="btn btn-primary" id="add-project" type="button">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="12" y1="5" x2="12" y2="19"/>
+                                <line x1="5" y1="12" x2="19" y2="12"/>
+                            </svg>
+                            Add Project
+                        </button>
+                    </header>
+                    <div class="projects-list" id="projects-list"></div>
+                </section>
+
+                <!-- Contact Section -->
+                <section class="content-section" id="section-contact" hidden aria-labelledby="contact-title">
+                    <header class="section-header">
+                        <h2 id="contact-title">Contact Form</h2>
+                        <p class="section-desc">Configure contact form settings</p>
+                    </header>
+                    <form class="form" id="contact-form-admin">
+                        <div class="form-grid">
+                            <div class="form-group full-width">
+                                <label for="contact-endpoint">Form Endpoint (Formspree)</label>
+                                <input type="url" id="contact-endpoint" name="formEndpoint" placeholder="https://formspree.io/f/your-form-id">
+                                <p class="field-hint">Get your endpoint from <a href="https://formspree.io" target="_blank" rel="noopener">formspree.io</a></p>
+                            </div>
+                            <div class="form-group full-width">
+                                <label>Form Fields</label>
+                                <div class="fields-list" id="contact-fields-list"></div>
+                                <button type="button" class="btn btn-secondary btn-sm" id="add-contact-field">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <line x1="12" y1="5" x2="12" y2="19"/>
+                                        <line x1="5" y1="12" x2="19" y2="12"/>
+                                    </svg>
+                                    Add Field
+                                </button>
+                            </div>
+                            <div class="form-group">
+                                <label for="contact-submit-text">Submit Button Text</label>
+                                <input type="text" id="contact-submit-text" name="submitText">
+                            </div>
+                            <div class="form-group">
+                                <label for="contact-success-msg">Success Message</label>
+                                <input type="text" id="contact-success-msg" name="successMessage">
+                            </div>
+                            <div class="form-group">
+                                <label for="contact-error-msg">Error Message</label>
+                                <input type="text" id="contact-error-msg" name="errorMessage">
+                            </div>
+                            <div class="form-group">
+                                <label for="contact-demo-msg">Demo Mode Message</label>
+                                <input type="text" id="contact-demo-msg" name="demoMessage">
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">Save Contact Settings</button>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- SEO & Theme Section -->
+                <section class="content-section" id="section-seo" hidden aria-labelledby="seo-title">
+                    <header class="section-header">
+                        <h2 id="seo-title">SEO & Theme</h2>
+                        <p class="section-desc">Configure site metadata and appearance</p>
+                    </header>
+                    <form class="form" id="seo-form">
+                        <div class="form-tabs">
+                            <button type="button" class="tab-btn active" data-tab="seo">SEO</button>
+                            <button type="button" class="tab-btn" data-tab="theme">Theme</button>
+                        </div>
+                        <div class="tab-panel" id="tab-seo">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="seo-title">Site Title</label>
+                                    <input type="text" id="seo-title" name="title">
+                                </div>
+                                <div class="form-group">
+                                    <label for="seo-description">Meta Description</label>
+                                    <textarea id="seo-description" name="description" rows="3"></textarea>
+                                </div>
+                                <div class="form-group">
+                                    <label for="seo-og-image">Open Graph Image</label>
+                                    <input type="text" id="seo-og-image" name="ogImage" placeholder="images/og-cover.jpg">
+                                </div>
+                                <div class="form-group">
+                                    <label for="seo-keywords">Keywords (comma separated)</label>
+                                    <input type="text" id="seo-keywords" name="keywords">
+                                </div>
+                                <div class="form-group">
+                                    <label for="seo-author">Author</label>
+                                    <input type="text" id="seo-author" name="author">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="tab-panel" id="tab-theme" hidden>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="theme-primary">Primary Color</label>
+                                    <input type="color" id="theme-primary" name="primaryColor">
+                                    <input type="text" id="theme-primary-text" name="primaryColorText" class="color-text" placeholder="#ff6a00">
+                                </div>
+                                <div class="form-group">
+                                    <label for="theme-gradient">Gradient (CSS)</label>
+                                    <input type="text" id="theme-gradient" name="primaryGradient" placeholder="linear-gradient(270deg, #ff6a00, #ee0e0e)">
+                                </div>
+                                <div class="form-group">
+                                    <label for="theme-bg">Background Color</label>
+                                    <input type="color" id="theme-bg" name="bgColor">
+                                    <input type="text" id="theme-bg-text" name="bgColorText" class="color-text" placeholder="#1f242d">
+                                </div>
+                                <div class="form-group">
+                                    <label for="theme-secondary-bg">Secondary Background</label>
+                                    <input type="color" id="theme-secondary-bg" name="secondBgColor">
+                                    <input type="text" id="theme-secondary-bg-text" name="secondBgColorText" class="color-text" placeholder="#323946">
+                                </div>
+                                <div class="form-group">
+                                    <label for="theme-text">Text Color</label>
+                                    <input type="color" id="theme-text" name="textColor">
+                                    <input type="text" id="theme-text-text" name="textColorText" class="color-text" placeholder="#fff">
+                                </div>
+                                <div class="form-group">
+                                    <label for="theme-text-muted">Muted Text Color</label>
+                                    <input type="color" id="theme-text-muted" name="textMuted">
+                                    <input type="text" id="theme-text-muted-text" name="textMutedText" class="color-text" placeholder="#cbd5e1">
+                                </div>
+                                <div class="form-group full-width">
+                                    <label for="theme-font">Font Family</label>
+                                    <input type="text" id="theme-font" name="fontFamily" placeholder="'Poppins', sans-serif">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">Save SEO & Theme</button>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- Deploy Section -->
+                <section class="content-section" id="section-deploy" hidden aria-labelledby="deploy-title">
+                    <header class="section-header">
+                        <h2 id="deploy-title">Deploy to GitHub Pages</h2>
+                        <p class="section-desc">Push changes to your GitHub repository</p>
+                    </header>
+                    <div class="deploy-card">
+                        <div class="deploy-status" id="deploy-status">
+                            <div class="status-indicator" id="status-indicator"></div>
+                            <div class="status-text">
+                                <strong id="status-title">Ready to deploy</strong>
+                                <span id="status-desc">Click "Deploy Now" to push changes to GitHub</span>
+                            </div>
+                        </div>
+                        <div class="deploy-config">
+                            <h3>Repository Configuration</h3>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="deploy-owner">Repository Owner</label>
+                                    <input type="text" id="deploy-owner" name="owner" placeholder="khairulkh">
+                                </div>
+                                <div class="form-group">
+                                    <label for="deploy-repo">Repository Name</label>
+                                    <input type="text" id="deploy-repo" name="repo" placeholder="porto">
+                                </div>
+                                <div class="form-group">
+                                    <label for="deploy-branch">Branch</label>
+                                    <input type="text" id="deploy-branch" name="branch" placeholder="main">
+                                </div>
+                                <div class="form-group">
+                                    <label for="deploy-path">Deploy Path</label>
+                                    <input type="text" id="deploy-path" name="path" placeholder="/ (root)">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="deploy-actions">
+                            <button class="btn btn-primary btn-lg" id="deploy-btn" type="button">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="23 4 23 10 17 10"/>
+                                    <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+                                </svg>
+                                Deploy Now
+                            </button>
+                            <button class="btn btn-secondary" id="deploy-dry-run" type="button">Dry Run (Preview Changes)</button>
+                        </div>
+                        <div class="deploy-log" id="deploy-log" hidden>
+                            <h3>Deploy Log</h3>
+                            <pre id="deploy-log-content"></pre>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal-overlay" id="item-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal">
+            <header class="modal-header">
+                <h3 id="modal-title">Add Item</h3>
+                <button class="modal-close" id="modal-close" aria-label="Close modal">&times;</button>
+            </header>
+            <form class="modal-form" id="modal-form">
+                <div class="modal-body" id="modal-body"></div>
+                <footer class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="modal-cancel">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="modal-save">Save</button>
+                </footer>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="json-modal" hidden role="dialog" aria-modal="true" aria-labelledby="json-modal-title">
+        <div class="modal modal-lg">
+            <header class="modal-header">
+                <h3 id="json-modal-title">Content JSON</h3>
+                <button class="modal-close" id="json-modal-close" aria-label="Close modal">&times;</button>
+            </header>
+            <div class="modal-body">
+                <div class="json-toolbar">
+                    <button class="btn btn-secondary btn-sm" id="json-copy">Copy JSON</button>
+                    <button class="btn btn-secondary btn-sm" id="json-download">Download</button>
+                    <button class="btn btn-secondary btn-sm" id="json-validate">Validate</button>
+                </div>
+                <pre class="json-viewer" id="json-viewer"></pre>
+            </div>
+        </div>
+    </div>
+
+    <script src="dashboard.js"></script>
+</body>
+</html>
