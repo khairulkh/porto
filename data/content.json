@@ -2,10 +2,11 @@
   "site": {
     "title": "Khairul Imam | Personal Portfolio",
     "description": "Portfolio Khairul Imam — Data Analysis, Retail Operations, Web App Development. Python, SQL, GCP, Adobe Creative Cloud.",
-    "ogImage": "images/og-cover.jpg",
+    "ogImage": "https://khairulkh.github.io/porto/images/og-cover.jpg",
     "favicon": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👨‍💻</text></svg>",
     "author": "Khairul Imam",
-    "keywords": "portfolio, data analysis, python, sql, web development, retail operations, gcp, adobe creative cloud"
+    "keywords": "portfolio, data analysis, python, sql, web development, retail operations, gcp, adobe creative cloud",
+    "ogUrl": "https://khairulkh.github.io/porto/"
   },
   "profile": {
     "name": "Khairul Imam",
@@ -79,10 +80,26 @@
       "description": "Ekstraksi 665 data YouTube menggunakan YouTube Data API, preprocessing teks (cleaning, tokenizing, stemming), klasifikasi sentimen dengan algoritma Naive Bayes dan SVM mencapai akurasi 84%. Analisis sosiologis terhadap konten satire, visualisasi dashboard interaktif dengan Streamlit/Plotly menampilkan distribusi sentimen, word cloud, dan trend temporal.",
       "shortDescription": "Ekstraksi 665 data YouTube, klasifikasi sentimen NLP (84%), analisis sosiologis satire, dan visualisasi via dashboard interaktif.",
       "image": "images/project1.jpg",
-      "tech": ["Python", "Pandas", "NLTK", "Scikit-learn", "Streamlit", "Plotly", "YouTube API"],
+      "tech": [
+        "Python",
+        "Pandas",
+        "NLTK",
+        "Scikit-learn",
+        "Streamlit",
+        "Plotly",
+        "YouTube API"
+      ],
       "links": [
-        { "label": "GitHub Repository", "url": "#", "primary": true },
-        { "label": "Live Demo", "url": "#", "primary": false }
+        {
+          "label": "GitHub Repository",
+          "url": "#",
+          "primary": true
+        },
+        {
+          "label": "Live Demo",
+          "url": "#",
+          "primary": false
+        }
       ],
       "enabled": true
     },
@@ -92,10 +109,26 @@
       "description": "Arsitektur katalog produk digital interaktif berbasis web dengan backend Python (FastAPI/Flask) yang dideploy langsung memanfaatkan infrastruktur Google Cloud Platform (Cloud Run, Cloud SQL, Cloud Storage). Fitur: manajemen produk CRUD, kategori, pencarian full-text, keranjang belanja, integrasi payment gateway, admin dashboard, auto-scaling, HTTPS otomatis.",
       "shortDescription": "Arsitektur katalog produk digital interaktif berbasis web dengan backend Python yang dideploy langsung memanfaatkan infrastruktur Google Cloud Platform (GCP).",
       "image": "images/project2.jpg",
-      "tech": ["Python", "FastAPI", "PostgreSQL", "GCP Cloud Run", "Cloud SQL", "Cloud Storage", "Docker"],
+      "tech": [
+        "Python",
+        "FastAPI",
+        "PostgreSQL",
+        "GCP Cloud Run",
+        "Cloud SQL",
+        "Cloud Storage",
+        "Docker"
+      ],
       "links": [
-        { "label": "GitHub Repository", "url": "#", "primary": true },
-        { "label": "Live Demo", "url": "#", "primary": false }
+        {
+          "label": "GitHub Repository",
+          "url": "#",
+          "primary": true
+        },
+        {
+          "label": "Live Demo",
+          "url": "#",
+          "primary": false
+        }
       ],
       "enabled": true
     },
@@ -105,9 +138,21 @@
       "description": "Skrip pemrograman mandiri dengan Python untuk menarik data iklan marketplace via API/web scraping, mengotomatisasi pengolahan metrik ROAS, CTR, CPC, dan CR. Output: laporan harian/mingguan otomatis (Excel/PDF), alert Slack/Email untuk anomali performa, rekomendasi pricing berbasis rule-engine, visualisasi trend performa per kampanye/produk.",
       "shortDescription": "Skrip pemrograman mandiri dengan Python untuk menarik data iklan marketplace, mengotomatisasi pengolahan metrik ROAS, CTR, CPC, dan CR guna menentukan taktik pricing iklan.",
       "image": "images/project3.jpg",
-      "tech": ["Python", "Requests", "BeautifulSoup", "Pandas", "OpenPyXL", "Matplotlib", "Slack API"],
+      "tech": [
+        "Python",
+        "Requests",
+        "BeautifulSoup",
+        "Pandas",
+        "OpenPyXL",
+        "Matplotlib",
+        "Slack API"
+      ],
       "links": [
-        { "label": "GitHub Repository", "url": "#", "primary": true }
+        {
+          "label": "GitHub Repository",
+          "url": "#",
+          "primary": true
+        }
       ],
       "enabled": true
     },
@@ -117,9 +162,19 @@
       "description": "Transformasi data komparatif regulasi implementasi Kurikulum Merdeka nasional di Kemendikbudristek RI menjadi infografis analitis bernilai tinggi. Proses: data gathering dari dokumen resmi, cleaning & strukturisasi data, analisis komparatif cross-provinsi, desain visual dengan Adobe Illustrator mengikuti brand guideline pemerintah, output: infografis print & digital (A3, A4, social media assets).",
       "shortDescription": "Transformasi data komparatif regulasi implementasi Kurikulum Merdeka nasional di Kemendikbudristek RI menjadi infografis analitis bernilai tinggi menggunakan Adobe Illustrator.",
       "image": "images/project4.jpg",
-      "tech": ["Adobe Illustrator", "Excel", "Data Analysis", "Information Design", "Government Branding"],
+      "tech": [
+        "Adobe Illustrator",
+        "Excel",
+        "Data Analysis",
+        "Information Design",
+        "Government Branding"
+      ],
       "links": [
-        { "label": "View Case Study", "url": "#", "primary": true }
+        {
+          "label": "View Case Study",
+          "url": "#",
+          "primary": true
+        }
       ],
       "enabled": true
     },
@@ -129,9 +184,19 @@
       "description": "Pengelolaan data helpdesk nasional (>500 query) dan restrukturisasi digitalisasi dokumen distribusi bantuan sarana prasarana sekolah di Direktorat SMA Kemendikbudristek. Sistem: tracking tiket, SLA monitoring, kategori prioritas, auto-escalation, laporan bulanan otomatis, migrasi dari spreadsheet ke database terstruktur, training user tim operasional.",
       "shortDescription": "Pengelolaan data helpdesk nasional (>500 query) dan restrukturisasi digitalisasi dokumen distribusi bantuan sarana prasarana sekolah di Direktorat SMA Kemendikbudristek.",
       "image": "images/project5.jpg",
-      "tech": ["Google Sheets/AppScript", "Data Migration", "Process Automation", "Dashboard", "SLA Tracking"],
+      "tech": [
+        "Google Sheets/AppScript",
+        "Data Migration",
+        "Process Automation",
+        "Dashboard",
+        "SLA Tracking"
+      ],
       "links": [
-        { "label": "View Case Study", "url": "#", "primary": true }
+        {
+          "label": "View Case Study",
+          "url": "#",
+          "primary": true
+        }
       ],
       "enabled": true
     },
@@ -141,35 +206,89 @@
       "description": "Mendesain template Power Point untuk Kegiatan Kajian Disiplin Positif Merdeka Belajar. Desain slide master, layout konsisten, tipografi hierarki, warna brand, ikonografi custom, animasi subtle, template reusable untuk tim presenter. Output: file .pptx master + style guide singkat.",
       "shortDescription": "Mendesain template Power Point untuk Kegiatan Kajian Disiplin Positif Merdeka Belajar.",
       "image": "images/project6.jpg",
-      "tech": ["Adobe Illustrator", "Microsoft PowerPoint", "Template Design", "Brand Guidelines"],
+      "tech": [
+        "Adobe Illustrator",
+        "Microsoft PowerPoint",
+        "Template Design",
+        "Brand Guidelines"
+      ],
       "links": [
-        { "label": "View Template", "url": "#", "primary": true }
+        {
+          "label": "View Template",
+          "url": "#",
+          "primary": true
+        }
       ],
       "enabled": true
     }
   ],
   "contact": {
-    "formEndpoint": "https://formspree.io/f/YOUR_FORM_ID",
+    "formEndpoint": "",
     "fields": [
-      { "id": "name", "label": "Full Name", "type": "text", "required": true, "placeholder": "Full Name" },
-      { "id": "email", "label": "Email Address", "type": "email", "required": true, "placeholder": "Email Address" },
-      { "id": "phone", "label": "Phone Number", "type": "tel", "required": false, "placeholder": "Phone Number" },
-      { "id": "subject", "label": "Subject", "type": "text", "required": true, "placeholder": "Subject" },
-      { "id": "message", "label": "Your Message", "type": "textarea", "required": true, "placeholder": "Your Message Here...", "rows": 6 }
+      {
+        "id": "name",
+        "label": "Full Name",
+        "type": "text",
+        "required": true,
+        "placeholder": "Full Name"
+      },
+      {
+        "id": "email",
+        "label": "Email Address",
+        "type": "email",
+        "required": true,
+        "placeholder": "Email Address"
+      },
+      {
+        "id": "phone",
+        "label": "Phone Number",
+        "type": "tel",
+        "required": false,
+        "placeholder": "Phone Number"
+      },
+      {
+        "id": "subject",
+        "label": "Subject",
+        "type": "text",
+        "required": true,
+        "placeholder": "Subject"
+      },
+      {
+        "id": "message",
+        "label": "Your Message",
+        "type": "textarea",
+        "required": true,
+        "placeholder": "Your Message Here...",
+        "rows": 6
+      }
     ],
     "submitText": "Send Message",
     "successMessage": "Pesan berhasil terkirim! Saya akan segera merespons.",
-    "errorMessage": "Gagal mengirim pesan. Silakan coba lagi.",
-    "demoMessage": "Pesan berhasil disimulasikan terkirim! (Demo mode - ganti FORMSPREE_ENDPOINT untuk production)"
+    "errorMessage": "Gagal mengirim pesan. Silakan coba lagi."
   },
   "footer": {
     "copyright": "© 2026 Khairul Imam | All Rights Reserved",
     "navLinks": [
-      { "label": "Home", "href": "#home" },
-      { "label": "Services", "href": "#services" },
-      { "label": "About", "href": "#about" },
-      { "label": "Projects", "href": "#projects" },
-      { "label": "Contact", "href": "#contact" }
+      {
+        "label": "Home",
+        "href": "#home"
+      },
+      {
+        "label": "Services",
+        "href": "#services"
+      },
+      {
+        "label": "About",
+        "href": "#about"
+      },
+      {
+        "label": "Projects",
+        "href": "#projects"
+      },
+      {
+        "label": "Contact",
+        "href": "#contact"
+      }
     ]
   },
   "theme": {

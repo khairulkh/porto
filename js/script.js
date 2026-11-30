@@ -267,7 +267,30 @@
     };
 
     // Formspree endpoint - will be updated from content.json
-    let FORMSPREE_ENDPOINT = 'https://formspree.io/f/your-form-id';
+    let FORMSPREE_ENDPOINT = '';
+    // WhatsApp number (digits only) - taken from the WhatsApp social link in content.json
+    let WHATSAPP_NUMBER = '';
+
+    const hasRealEndpoint = () =>
+        /^https:\/\/formspree\.io\/f\/[A-Za-z0-9]+$/.test(FORMSPREE_ENDPOINT) &&
+        !/your[-_]?form[-_]?id/i.test(FORMSPREE_ENDPOINT);
+
+    const sendViaWhatsApp = (formData) => {
+        if (!WHATSAPP_NUMBER) return false;
+        const lines = [
+            `Halo, saya ${formData.get('name').trim()}.`,
+            `Subjek: ${formData.get('subject').trim()}`,
+            '',
+            formData.get('message').trim(),
+            '',
+            `Email: ${formData.get('email').trim()}`
+        ];
+        const phone = formData.get('phone')?.trim();
+        if (phone) lines.push(`No. HP: ${phone}`);
+        const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`;
+        window.open(url, '_blank', 'noopener');
+        return true;
+    };
 
     contactForm.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -277,6 +300,17 @@
 
         if (errors.length > 0) {
             showFormStatus(errors.join(', '), true);
+            return;
+        }
+
+        // No email backend configured -> send the message through WhatsApp
+        if (!hasRealEndpoint()) {
+            if (sendViaWhatsApp(formData)) {
+                showFormStatus('WhatsApp dibuka dengan pesan Anda — tinggal tekan Kirim.', false);
+                contactForm.reset();
+            } else {
+                showFormStatus('Form belum dikonfigurasi. Silakan hubungi lewat media sosial di atas.', true);
+            }
             return;
         }
 
@@ -296,14 +330,17 @@
                 showFormStatus('Pesan berhasil terkirim! Saya akan segera merespons.', false);
                 contactForm.reset();
             } else {
-                const data = await response.json();
+                const data = await response.json().catch(() => ({}));
                 throw new Error(data.error || 'Gagal mengirim pesan');
             }
         } catch (error) {
             console.error('Form submission error:', error);
-            // Fallback: simulate success for demo
-            showFormStatus('Pesan berhasil disimulasikan terkirim! (Demo mode - ganti FORMSPREE_ENDPOINT untuk production)', false);
-            contactForm.reset();
+            // Real failure: fall back to WhatsApp instead of pretending it worked
+            if (sendViaWhatsApp(formData)) {
+                showFormStatus('Email gagal terkirim, jadi WhatsApp dibuka sebagai gantinya.', true);
+            } else {
+                showFormStatus('Gagal mengirim pesan. Silakan coba lagi.', true);
+            }
         } finally {
             submitBtn.textContent = originalText;
             submitBtn.disabled = false;
@@ -377,6 +414,11 @@
             FORMSPREE_ENDPOINT = data.contact.formEndpoint;
         }
 
+        // WhatsApp fallback number from the WhatsApp social link
+        const wa = (data.social || []).find(x => x.id === 'whatsapp' && x.enabled !== false);
+        const waDigits = (data.contact?.whatsapp || wa?.url || '').replace(/\D/g, '');
+        if (waDigits) WHATSAPP_NUMBER = waDigits;
+
         // Attach listeners to dynamically rendered project cards
         attachProjectListeners();
         setupScrollReveal();
@@ -395,10 +437,5 @@
     }
 
     console.log('🚀 Portfolio script loaded');
-    console.log('📝 Remember to:');
-    console.log('   1. Configure Formspree endpoint in admin dashboard');
-    console.log('   2. Add og-cover.jpg to images/ for social sharing');
-    console.log('   3. Update project links in admin dashboard');
-    console.log('   4. Test all functionality before deploy');
 
 })();

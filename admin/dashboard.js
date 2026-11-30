@@ -7,7 +7,8 @@
     // ==================== CONFIGURATION ====================
     const CONFIG = {
         github: {
-            clientId: 'Ov23liXXXXXXXXXXXX', // TODO: Replace with your GitHub OAuth App Client ID
+            // OAuth needs a server to hold the client secret; GitHub Pages is static, so login uses a token.
+            clientId: '',
             redirectUri: window.location.origin + '/admin/dashboard.html',
             scope: 'repo user:email',
             authUrl: 'https://github.com/login/oauth/authorize',
@@ -270,6 +271,27 @@
     const ContentManager = {
         async load() {
             try {
+                // When logged in, read straight from the repo: the Pages copy can be minutes stale
+                if (state.token) {
+                    try {
+                        const cfg = Storage.get(CONFIG.storage.configKey) || {};
+                        const owner = cfg.owner || 'khairulkh';
+                        const repo = cfg.repo || 'porto';
+                        const branch = cfg.branch || 'main';
+                        const filePath = (cfg.path || '/').replace(/^\//, '') + 'data/content.json';
+                        const res = await fetch(`${CONFIG.github.apiBase}/repos/${owner}/${repo}/contents/${filePath}?ref=${branch}`, {
+                            headers: { 'Authorization': `Bearer ${state.token}`, 'Accept': 'application/vnd.github.raw+json' },
+                            cache: 'no-store'
+                        });
+                        if (res.ok) {
+                            state.content = await res.json();
+                            state.draft = JSON.parse(JSON.stringify(state.content));
+                            return state.content;
+                        }
+                    } catch (apiError) {
+                        console.warn('Repo load failed, using site copy:', apiError);
+                    }
+                }
                 const response = await fetch(CONFIG.contentPath, { cache: 'no-store' });
                 if (!response.ok) throw new Error(`HTTP ${response.status}`);
                 state.content = await response.json();
@@ -1221,7 +1243,13 @@
 
     // ==================== PAT AUTH FLOW ====================
     function showPATDialog() {
-        const pat = prompt('Enter GitHub Personal Access Token (classic) with repo scope:\n\nCreate at: https://github.com/settings/tokens\n\nScope needed: repo (full control of private repos)');
+        const pat = (prompt(
+            'Tempel GitHub token Anda:\n\n' +
+            'Buat di: github.com/settings/personal-access-tokens/new\n' +
+            '• Repository access: Only select repositories → porto\n' +
+            '• Permissions: Contents → Read and write\n\n' +
+            'Token hanya disimpan di browser ini.'
+        ) || '').trim();
         if (!pat) return;
 
         // Validate token
@@ -1232,7 +1260,7 @@
             Storage.set(CONFIG.storage.userKey, user);
             completeAuth();
         }).catch(err => {
-            alert('Invalid token: ' + err.message);
+            alert('Token tidak valid atau kedaluwarsa: ' + err.message);
         });
     }
 
