@@ -1,3 +1,9 @@
+/* The hidden attribute must always win over display rules below
+   (modals keep display so their fade transition still works) */
+[hidden]:not(.modal-overlay) {
+    display: none !important;
+}
+
 /* ==================== DASHBOARD CSS ==================== */
 :root {
     --admin-bg: #0d1117;
