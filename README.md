@@ -164,3 +164,4 @@ Original content © Khairul Imam. Improvements boleh dipakai/modifikasi bebas.
 ---
 
 **Ready to deploy!** 🎉
+Uji akses Hermes Agent 30 Nov 2026
