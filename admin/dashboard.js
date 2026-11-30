@@ -741,8 +741,8 @@
         // Auth form submit
         els.authForm.addEventListener('submit', async (e) => {
             e.preventDefault();
-            const username = els.authUsername.value.trim();
-            const password = els.authPassword.value;
+            const username = els.authUsername.value.trim().toLowerCase();
+            const password = els.authPassword.value.trim();
 
             if (await AUTH.check(username, password)) {
                 // Success - local UI session (publishing uses the GitHub token)
